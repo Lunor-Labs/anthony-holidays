@@ -8,6 +8,11 @@ const defaultFrontendUrl = isProd
   ? 'https://www.anthonyholidays.com'
   : 'http://localhost:3000'
 
+// Only the real public domain may be indexed; dev/preview builds send noindex
+const PRODUCTION_HOSTS = ['anthonyholidays.com', 'www.anthonyholidays.com']
+const frontendUrl = process.env.FRONTEND_URL || defaultFrontendUrl
+const allowIndexing = PRODUCTION_HOSTS.includes(new URL(frontendUrl).hostname)
+
 const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname, '../..'),
@@ -59,7 +64,8 @@ const nextConfig: NextConfig = {
     ],
   },
   env: {
-    FRONTEND_URL: process.env.FRONTEND_URL || defaultFrontendUrl,
+    FRONTEND_URL: frontendUrl,
+    ALLOW_INDEXING: String(allowIndexing),
     BACKEND_URL: process.env.BACKEND_URL || defaultBackendUrl,
     PUBLIC_WHATSAPP_NUMBER: process.env.PUBLIC_WHATSAPP_NUMBER || '94703247929',
     PUBLIC_PHONE_NUMBER: process.env.PUBLIC_PHONE_NUMBER || '+94 70 324 7929',
@@ -123,6 +129,8 @@ const nextConfig: NextConfig = {
             key: 'Strict-Transport-Security',
             value: 'max-age=63072000; includeSubDomains; preload',
           },
+          // Keeps dev/preview hosts (pages, images, files) out of search results
+          ...(allowIndexing ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),
         ],
       },
       {

@@ -75,8 +75,8 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [ogImageUrl],
     },
     robots: {
-      index: true,
-      follow: true,
+      index: process.env.ALLOW_INDEXING === 'true',
+      follow: process.env.ALLOW_INDEXING === 'true',
     },
     icons: {
       icon: [
