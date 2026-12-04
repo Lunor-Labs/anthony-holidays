@@ -8,7 +8,7 @@ import {
   getSiteSettings,
   getMediaUrl,
 } from '@/lib/payload-data'
-import { buildPageMetadata, DEFAULT_OG_IMAGE } from '@/lib/seo'
+import { buildPageMetadata, DEFAULT_OG_IMAGE, getSiteUrl } from '@/lib/seo'
 import {
   HeroSection,
   IntroSection,
@@ -46,21 +46,37 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [allJourneys, allSpecialPackages, allTestimonials, posts, services] =
+  const [allJourneys, allSpecialPackages, allTestimonials, posts, services, siteSettings] =
     await Promise.all([
       getJourneys(),
       getSpecialPackages(),
       getTestimonials(),
       getJournalPosts(),
       getServices(),
+      getSiteSettings(),
     ])
 
   const journeys = allJourneys.filter((j) => j.featured)
   const specialPackages = allSpecialPackages.filter((p) => p.featured)
   const testimonials = allTestimonials.filter((t) => t.featured ?? true)
+  const siteUrl = getSiteUrl()
+
+  const websiteJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: siteSettings?.companyName || 'Anthony Holidays',
+    url: `${siteUrl}/`,
+    publisher: {
+      '@id': `${siteUrl}/#organization`,
+    },
+  }
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
       <HeroSection />
       <IntroSection />
       <DiscoverSriLankaSection journeys={journeys} />

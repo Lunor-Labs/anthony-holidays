@@ -135,3 +135,27 @@ export function buildPageMetadata({
 
   return metadata
 }
+
+export interface BreadcrumbJsonLdItem {
+  name: string
+  path: string
+}
+
+/**
+ * Builds schema.org BreadcrumbList JSON-LD for structured search breadcrumbs.
+ */
+export function buildBreadcrumbJsonLd(
+  items: BreadcrumbJsonLdItem[],
+  siteUrl: string = getSiteUrl(),
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: item.path === '/' ? `${siteUrl}/` : `${siteUrl}${getCanonicalPath(item.path)}`,
+    })),
+  }
+}

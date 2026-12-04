@@ -105,9 +105,24 @@ export default async function RootLayout({
   const siteUrl = getSiteUrl()
   const logoUrl = siteSettings?.logo ? getMediaUrl(siteSettings.logo, '') : undefined
 
+  const rawAddress =
+    siteSettings?.contact?.address ||
+    '63 Mile Post, Thiranagama, Hikkaduwa, Sri Lanka'
+  const addressParts = rawAddress
+    .split(',')
+    .map((part: string) => part.trim())
+    .filter(Boolean)
+  const nonCountryParts =
+    addressParts.length > 1 &&
+    /^sri\s*lanka$/i.test(addressParts[addressParts.length - 1])
+      ? addressParts.slice(0, -1)
+      : addressParts
+  const addressLocality = nonCountryParts[nonCountryParts.length - 1]
+
   const organizationJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TravelAgency',
+    '@id': `${siteUrl}/#organization`,
     name: siteSettings?.companyName || 'Anthony Holidays',
     description:
       siteSettings?.tagline ||
@@ -118,8 +133,9 @@ export default async function RootLayout({
     email: siteSettings?.contact?.email || 'anthonyholidaysdmc@gmail.com',
     address: {
       '@type': 'PostalAddress',
+      streetAddress: rawAddress,
+      ...(addressLocality ? { addressLocality } : {}),
       addressCountry: 'LK',
-      addressLocality: siteSettings?.contact?.address || '63 Mile Post, Thiranagama, Hikkaduwa, Sri Lanka',
     },
     sameAs: [
       siteSettings?.socialLinks?.facebook,

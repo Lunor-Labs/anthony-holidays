@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "Anthony Holidays - Content Studio",
   description:
     "Manage Journeys, Destinations, Experiences, Journal, and Enquiries",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 import { importMap } from "./importMap";

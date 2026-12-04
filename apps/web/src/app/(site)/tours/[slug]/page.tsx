@@ -10,7 +10,7 @@ import {
   JourneyFaq,
 } from "@/components/journeys";
 import { getJourneys, getJourneyBySlug, getSiteSettings } from "@/lib/payload-data";
-import { buildPageMetadata, getSiteUrl, toAbsoluteUrl } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageMetadata, getSiteUrl, toAbsoluteUrl } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
 
@@ -76,13 +76,17 @@ export default async function JourneyDetailPage({
   );
 
   const siteUrl = getSiteUrl();
+  const tourUrl = `${siteUrl}/tours/${slug}`;
 
-  const jsonLd = {
+  const touristTripJsonLd = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
     name: journey.title,
     description: journey.excerpt,
-    touristType: "Culture",
+    touristType:
+      journey.categories && journey.categories.length > 0
+        ? journey.categories.map((c: string) => c.replace(/-/g, " "))
+        : "Cultural Heritage & Private Tours",
     itinerary: journey.itinerary.map((day: any) => ({
       "@type": "Event",
       name: `Day ${day.day}: ${day.title}`,
@@ -94,15 +98,23 @@ export default async function JourneyDetailPage({
     })),
     provider: {
       "@type": "TravelAgency",
+      "@id": `${siteUrl}/#organization`,
       name: "Anthony Holidays",
       url: siteUrl,
     },
-    url: `${siteUrl}/tours/${slug}`,
+    url: tourUrl,
     image: toAbsoluteUrl(journey.coverImage, siteUrl),
     inLanguage: "en",
     offers: {
       "@type": "Offer",
+      url: tourUrl,
       availability: "https://schema.org/InStock",
+      ...(journey.pricing?.priceFrom
+        ? {
+            price: journey.pricing.priceFrom,
+            priceCurrency: journey.pricing.currency || "USD",
+          }
+        : {}),
       itemOffered: {
         "@type": "TouristTrip",
         name: journey.title,
@@ -110,12 +122,47 @@ export default async function JourneyDetailPage({
     },
   };
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd(
+    [
+      { name: "Home", path: "/" },
+      { name: "Tour Packages", path: "/tours" },
+      { name: journey.title, path: `/tours/${slug}` },
+    ],
+    siteUrl
+  );
+
+  const faqJsonLd =
+    journey.faqs && journey.faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: journey.faqs.map((faq: { question: string; answer: string }) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(touristTripJsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
 
       {/* Journey Hero */}
       <JourneyHero

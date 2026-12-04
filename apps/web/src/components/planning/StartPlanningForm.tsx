@@ -204,9 +204,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
         {/* STEP 1: Traveller Details */}
         {step === 1 && (
           <div className="space-y-6">
-            <h3 className="font-serif text-2xl text-primary font-light">
+            <h2 className="font-serif text-2xl text-primary font-light">
               1. Your Contact Information
-            </h3>
+            </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <label className="block text-xs uppercase tracking-wider text-subtle mb-2 font-medium">
@@ -308,9 +308,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
         {/* STEP 2: Dates, Group, Interests */}
         {step === 2 && (
           <div className="space-y-6">
-            <h3 className="font-serif text-2xl text-primary font-light">
+            <h2 className="font-serif text-2xl text-primary font-light">
               2. When and Who is Travelling?
-            </h3>
+            </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
@@ -440,9 +440,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
         {/* STEP 3: Specifics & Pace */}
         {step === 3 && (
           <div className="space-y-6">
-            <h3 className="font-serif text-2xl text-primary font-light">
+            <h2 className="font-serif text-2xl text-primary font-light">
               3. Itinerary Nuances & Pace
-            </h3>
+            </h2>
 
             <div>
               <label className="block text-xs uppercase tracking-wider text-subtle mb-2 font-medium">
@@ -526,9 +526,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
         {/* STEP 4: Review & Submit */}
         {step === 4 && (
           <div className="space-y-6">
-            <h3 className="font-serif text-2xl text-primary font-light">
+            <h2 className="font-serif text-2xl text-primary font-light">
               4. Review Your Inquiry
-            </h3>
+            </h2>
 
             <div className="bg-surface p-6 rounded-sm border border-sand space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-4 pb-4 border-b border-sand">

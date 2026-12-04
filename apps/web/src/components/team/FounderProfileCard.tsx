@@ -70,9 +70,9 @@ export function FounderProfileCard({
               {sectionTitle}
             </span>
             {headline && (
-              <h3 className="font-serif text-xl md:text-2xl text-charcoal/90 font-normal mb-2 italic">
+              <p className="font-serif text-xl md:text-2xl text-charcoal/90 font-normal mb-2 italic">
                 {headline}
-              </h3>
+              </p>
             )}
             <h2 className="font-serif text-3xl md:text-4xl text-charcoal font-normal leading-tight mb-2">
               {name}

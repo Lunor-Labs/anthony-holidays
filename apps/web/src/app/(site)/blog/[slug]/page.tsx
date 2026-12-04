@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { getJournalPosts, getJournalPostBySlug } from "@/lib/payload-data";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageMetadata, getSiteUrl, toAbsoluteUrl } from "@/lib/seo";
 import { JournalPostHeader } from "@/components/journal";
 import { RichText } from "@/components/ui/RichText";
 
@@ -63,8 +63,59 @@ export default async function JournalPostPage({
     .filter((a: any) => a.slug !== slug)
     .slice(0, 2);
 
+  const siteUrl = getSiteUrl();
+  const articleUrl = `${siteUrl}/blog/${slug}`;
+  const articleImage = toAbsoluteUrl(
+    (article as any).image || (article as any).coverImage,
+    siteUrl
+  );
+
+  const blogPostingJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title,
+    description: article.excerpt,
+    image: articleImage,
+    datePublished: article.publishedAt,
+    dateModified: (article as any).updatedAt || article.publishedAt,
+    author: {
+      "@type": "Person",
+      name: article.author || "Anthony Holidays",
+    },
+    publisher: {
+      "@type": "TravelAgency",
+      "@id": `${siteUrl}/#organization`,
+      name: "Anthony Holidays",
+      url: siteUrl,
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": articleUrl,
+    },
+    url: articleUrl,
+    articleSection: article.category,
+    inLanguage: "en",
+  };
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd(
+    [
+      { name: "Home", path: "/" },
+      { name: "Journal", path: "/blog" },
+      { name: article.title, path: `/blog/${slug}` },
+    ],
+    siteUrl
+  );
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <JournalPostHeader
         title={article.title}
         category={article.category}
@@ -91,9 +142,9 @@ export default async function JournalPostPage({
           )}
 
           <div className="mt-16 p-10 bg-white border border-forest/10 text-center shadow-sm">
-            <h3 className="font-serif text-2xl text-forest mb-3 font-normal">
+            <h2 className="font-serif text-2xl text-forest mb-3 font-normal">
               Ready to explore Ceylon with our national guides?
-            </h3>
+            </h2>
             <p className="text-sm text-stone mb-6">
               Allow us to formulate an original custom itinerary tailored around
               your interests.

@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Clock, Calendar, Check, X, ShieldAlert, ArrowRight, MessageSquare, ChevronRight } from 'lucide-react'
 import { getSpecialPackageBySlug, getSpecialPackages } from '@/lib/payload-data'
-import { buildPageMetadata } from '@/lib/seo'
+import { buildBreadcrumbJsonLd, buildPageMetadata, getSiteUrl, toAbsoluteUrl } from '@/lib/seo'
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -50,8 +50,69 @@ export default async function SpecialPackageDetailPage({ params }: PageProps) {
     notFound()
   }
 
+  const siteUrl = getSiteUrl()
+  const packageUrl = `${siteUrl}/special-packages/${slug}`
+
+  const packageJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'TouristTrip',
+    name: pkg.title,
+    description: pkg.excerpt,
+    touristType: pkg.categoryLabel,
+    url: packageUrl,
+    image: toAbsoluteUrl(pkg.coverImage, siteUrl),
+    inLanguage: 'en',
+    provider: {
+      '@type': 'TravelAgency',
+      '@id': `${siteUrl}/#organization`,
+      name: 'Anthony Holidays',
+      url: siteUrl,
+    },
+    ...(pkg.activities && pkg.activities.length > 0
+      ? {
+          itinerary: pkg.activities.map((act: any, idx: number) => ({
+            '@type': 'Event',
+            name: `${idx + 1}. ${act.title}`,
+            ...(act.description ? { description: act.description } : {}),
+          })),
+        }
+      : {}),
+    offers: {
+      '@type': 'Offer',
+      url: packageUrl,
+      availability: 'https://schema.org/InStock',
+      ...(pkg.pricing?.showPrice && pkg.pricing.priceFrom
+        ? {
+            price: pkg.pricing.priceFrom,
+            priceCurrency: pkg.pricing.currency || 'USD',
+          }
+        : {}),
+      itemOffered: {
+        '@type': 'TouristTrip',
+        name: pkg.title,
+      },
+    },
+  }
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'Special Packages', path: '/special-packages' },
+      { name: pkg.title, path: `/special-packages/${slug}` },
+    ],
+    siteUrl,
+  )
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(packageJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       {/* Hero Header */}
       <div className="relative bg-forest min-h-[50vh] flex items-end pt-32 md:pt-40 lg:pt-48 pb-12 overflow-hidden">
         <Image
@@ -146,7 +207,7 @@ export default async function SpecialPackageDetailPage({ params }: PageProps) {
                 <div className="bg-ivory border border-gold/30 p-8">
                   <div className="flex items-center gap-3 mb-4 text-forest">
                     <ShieldAlert size={22} className="text-gold" />
-                    <h3 className="font-serif text-2xl">Relevant Conditions & Requirements</h3>
+                    <h2 className="font-serif text-2xl">Relevant Conditions & Requirements</h2>
                   </div>
                   <div className="text-sm text-charcoal/80 leading-relaxed space-y-2">
                     <p>{typeof pkg.conditions === 'string' ? pkg.conditions : 'Please check physical fitness requirements and local guidelines.'}</p>

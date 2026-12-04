@@ -245,7 +245,7 @@ export async function getJourneyBySlug(slug: string) {
         seo: doc.seo ? {
           title: doc.seo.title || '',
           description: doc.seo.description || '',
-          ogImage: getMediaUrl(doc.seo.ogImage),
+          ogImage: getMediaUrl(doc.seo.ogImage, ''),
           noIndex: Boolean(doc.seo.noIndex),
         } : undefined,
       }
@@ -280,6 +280,7 @@ export async function getJournalPosts() {
         readTime: '6 min read',
         coverImage: getMediaUrl(doc.coverImage),
         image: getMediaUrl(doc.coverImage),
+        alt: (doc.coverImage && typeof doc.coverImage === 'object' && doc.coverImage.alt) || doc.title || '',
         updatedAt: doc.updatedAt || doc.publishedAt || null,
         seo: doc.seo ? { noIndex: Boolean(doc.seo.noIndex) } : undefined,
       }))
@@ -315,10 +316,12 @@ export async function getJournalPostBySlug(slug: string) {
         readTime: '6 min read',
         coverImage: getMediaUrl(doc.coverImage),
         image: getMediaUrl(doc.coverImage),
+        alt: (doc.coverImage && typeof doc.coverImage === 'object' && doc.coverImage.alt) || doc.title || '',
+        updatedAt: doc.updatedAt || doc.publishedAt || null,
         seo: doc.seo ? {
           title: doc.seo.title || '',
           description: doc.seo.description || '',
-          ogImage: getMediaUrl(doc.seo.ogImage),
+          ogImage: getMediaUrl(doc.seo.ogImage, ''),
           noIndex: Boolean(doc.seo.noIndex),
         } : undefined,
       }
@@ -526,7 +529,7 @@ export async function getSpecialPackageBySlug(slug: string) {
         seo: doc.seo ? {
           title: doc.seo.title || '',
           description: doc.seo.description || '',
-          ogImage: getMediaUrl(doc.seo.ogImage),
+          ogImage: getMediaUrl(doc.seo.ogImage, ''),
           noIndex: Boolean(doc.seo.noIndex),
         } : undefined,
       }

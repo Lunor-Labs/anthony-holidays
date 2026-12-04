@@ -13,7 +13,7 @@ import {
   Calendar,
 } from 'lucide-react'
 import { getTeamMembers, getTeamMemberBySlug, getSiteSettings } from '@/lib/payload-data'
-import { buildPageMetadata, getSiteUrl, toAbsoluteUrl } from '@/lib/seo'
+import { buildBreadcrumbJsonLd, buildPageMetadata, getSiteUrl, toAbsoluteUrl } from '@/lib/seo'
 import { getWhatsAppUrl } from '@/lib/utils'
 import { CallToActionSection } from '@/components/home/CallToActionSection'
 
@@ -83,15 +83,19 @@ export default async function SingleTeamMemberPage({
     : []
 
   const siteUrl = getSiteUrl()
+  const memberUrl = `${siteUrl}/team/${slug}`
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: member.name,
     jobTitle: member.role,
+    url: memberUrl,
+    ...(member.bio ? { description: member.bio.slice(0, 250) } : {}),
     image: toAbsoluteUrl(member.photo, siteUrl),
     worksFor: {
       '@type': 'TravelAgency',
+      '@id': `${siteUrl}/#organization`,
       name: 'Anthony Holidays',
       url: siteUrl,
     },
@@ -99,11 +103,24 @@ export default async function SingleTeamMemberPage({
     knowsLanguage: member.languages,
   }
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'About Us', path: '/about' },
+      { name: member.name, path: `/team/${slug}` },
+    ],
+    siteUrl,
+  )
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       {/* Hero Header */}
@@ -218,9 +235,9 @@ export default async function SingleTeamMemberPage({
 
               {/* Direct Booking Card */}
               <div className="bg-forest text-ivory p-7 border border-gold/30 shadow-lg space-y-4">
-                <h3 className="font-serif text-xl text-gold font-normal">
+                <h2 className="font-serif text-xl text-gold font-normal">
                   Request {member.name.split(' ')[0]} as Your Guide
-                </h3>
+                </h2>
                 <p className="text-xs text-ivory/80 leading-relaxed font-light">
                   Directly consult with our team to check {member.name.split(' ')[0]}&apos;s seasonal availability for your travel dates.
                 </p>
