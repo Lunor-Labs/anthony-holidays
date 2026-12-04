@@ -13,53 +13,53 @@
  * via the `definition` "supportedTimezones".
  */
 export type SupportedTimezones =
-  | 'Pacific/Midway'
-  | 'Pacific/Niue'
-  | 'Pacific/Honolulu'
-  | 'Pacific/Rarotonga'
-  | 'America/Anchorage'
-  | 'Pacific/Gambier'
-  | 'America/Los_Angeles'
-  | 'America/Tijuana'
-  | 'America/Denver'
-  | 'America/Phoenix'
-  | 'America/Chicago'
-  | 'America/Guatemala'
-  | 'America/New_York'
-  | 'America/Bogota'
-  | 'America/Caracas'
-  | 'America/Santiago'
-  | 'America/Buenos_Aires'
-  | 'America/Sao_Paulo'
-  | 'Atlantic/South_Georgia'
-  | 'Atlantic/Azores'
-  | 'Atlantic/Cape_Verde'
-  | 'Europe/London'
-  | 'Europe/Berlin'
-  | 'Africa/Lagos'
-  | 'Europe/Athens'
-  | 'Africa/Cairo'
-  | 'Europe/Moscow'
-  | 'Asia/Riyadh'
-  | 'Asia/Dubai'
-  | 'Asia/Baku'
-  | 'Asia/Karachi'
-  | 'Asia/Tashkent'
-  | 'Asia/Calcutta'
-  | 'Asia/Dhaka'
-  | 'Asia/Almaty'
-  | 'Asia/Jakarta'
-  | 'Asia/Bangkok'
-  | 'Asia/Shanghai'
-  | 'Asia/Singapore'
-  | 'Asia/Tokyo'
-  | 'Asia/Seoul'
-  | 'Australia/Brisbane'
-  | 'Australia/Sydney'
-  | 'Pacific/Guam'
-  | 'Pacific/Noumea'
-  | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+  | "Pacific/Midway"
+  | "Pacific/Niue"
+  | "Pacific/Honolulu"
+  | "Pacific/Rarotonga"
+  | "America/Anchorage"
+  | "Pacific/Gambier"
+  | "America/Los_Angeles"
+  | "America/Tijuana"
+  | "America/Denver"
+  | "America/Phoenix"
+  | "America/Chicago"
+  | "America/Guatemala"
+  | "America/New_York"
+  | "America/Bogota"
+  | "America/Caracas"
+  | "America/Santiago"
+  | "America/Buenos_Aires"
+  | "America/Sao_Paulo"
+  | "Atlantic/South_Georgia"
+  | "Atlantic/Azores"
+  | "Atlantic/Cape_Verde"
+  | "Europe/London"
+  | "Europe/Berlin"
+  | "Africa/Lagos"
+  | "Europe/Athens"
+  | "Africa/Cairo"
+  | "Europe/Moscow"
+  | "Asia/Riyadh"
+  | "Asia/Dubai"
+  | "Asia/Baku"
+  | "Asia/Karachi"
+  | "Asia/Tashkent"
+  | "Asia/Calcutta"
+  | "Asia/Dhaka"
+  | "Asia/Almaty"
+  | "Asia/Jakarta"
+  | "Asia/Bangkok"
+  | "Asia/Shanghai"
+  | "Asia/Singapore"
+  | "Asia/Tokyo"
+  | "Asia/Seoul"
+  | "Australia/Brisbane"
+  | "Australia/Sydney"
+  | "Pacific/Guam"
+  | "Pacific/Noumea"
+  | "Pacific/Auckland"
+  | "Pacific/Fiji";
 
 export interface Config {
   auth: {
@@ -70,42 +70,46 @@ export interface Config {
     users: User;
     media: Media;
     journeys: Journey;
-    'special-packages': SpecialPackage;
+    "special-packages": SpecialPackage;
     services: Service;
-    'team-members': TeamMember;
-    'journal-posts': JournalPost;
+    "team-members": TeamMember;
+    "journal-posts": JournalPost;
     testimonials: Testimonial;
     inquiries: Inquiry;
-    'payload-kv': PayloadKv;
-    'payload-locked-documents': PayloadLockedDocument;
-    'payload-preferences': PayloadPreference;
-    'payload-migrations': PayloadMigration;
+    "payload-kv": PayloadKv;
+    "payload-locked-documents": PayloadLockedDocument;
+    "payload-preferences": PayloadPreference;
+    "payload-migrations": PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     journeys: JourneysSelect<false> | JourneysSelect<true>;
-    'special-packages': SpecialPackagesSelect<false> | SpecialPackagesSelect<true>;
+    "special-packages":
+      SpecialPackagesSelect<false> | SpecialPackagesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
-    'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
-    'journal-posts': JournalPostsSelect<false> | JournalPostsSelect<true>;
+    "team-members": TeamMembersSelect<false> | TeamMembersSelect<true>;
+    "journal-posts": JournalPostsSelect<false> | JournalPostsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
-    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
-    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
-    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
-    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
+    "payload-kv": PayloadKvSelect<false> | PayloadKvSelect<true>;
+    "payload-locked-documents":
+      PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
+    "payload-preferences":
+      PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
+    "payload-migrations":
+      PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
     defaultIDType: number;
   };
   fallbackLocale: null;
   globals: {
-    'site-settings': SiteSetting;
+    "site-settings": SiteSetting;
   };
   globalsSelect: {
-    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    "site-settings": SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -143,7 +147,7 @@ export interface User {
   id: number;
   firstName?: string | null;
   lastName?: string | null;
-  role?: ('admin' | 'editor') | null;
+  role?: ("admin" | "editor") | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -162,7 +166,7 @@ export interface User {
       }[]
     | null;
   password?: string | null;
-  collection: 'users';
+  collection: "users";
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -234,7 +238,7 @@ export interface Journey {
    * URL-friendly identifier. Auto-generate from title.
    */
   slug: string;
-  status: 'published' | 'draft';
+  status: "published" | "draft";
   featured?: boolean | null;
   coverImage: number | Media;
   gallery?:
@@ -255,8 +259,8 @@ export interface Journey {
         version: number;
         [k: string]: unknown;
       }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      direction: ("ltr" | "rtl") | null;
+      format: "left" | "start" | "center" | "right" | "end" | "justify" | "";
       indent: number;
       version: number;
     };
@@ -275,15 +279,15 @@ export interface Journey {
    */
   categories?:
     | (
-        | 'cultural-heritage'
-        | 'luxury'
-        | 'wildlife-adventure'
-        | 'honeymoon'
-        | 'leisure'
-        | 'hill-country'
-        | 'beach'
-        | 'untouched'
-        | 'pilgrimage'
+        | "cultural-heritage"
+        | "luxury"
+        | "wildlife-adventure"
+        | "honeymoon"
+        | "leisure"
+        | "hill-country"
+        | "beach"
+        | "untouched"
+        | "pilgrimage"
       )[]
     | null;
   itinerary?:
@@ -298,8 +302,9 @@ export interface Journey {
               version: number;
               [k: string]: unknown;
             }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            direction: ("ltr" | "rtl") | null;
+            format:
+              "left" | "start" | "center" | "right" | "end" | "justify" | "";
             indent: number;
             version: number;
           };
@@ -338,8 +343,8 @@ export interface Journey {
         version: number;
         [k: string]: unknown;
       }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      direction: ("ltr" | "rtl") | null;
+      format: "left" | "start" | "center" | "right" | "end" | "justify" | "";
       indent: number;
       version: number;
     };
@@ -410,8 +415,9 @@ export interface Journey {
               version: number;
               [k: string]: unknown;
             }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            direction: ("ltr" | "rtl") | null;
+            format:
+              "left" | "start" | "center" | "right" | "end" | "justify" | "";
             indent: number;
             version: number;
           };
@@ -441,7 +447,7 @@ export interface Journey {
   };
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  _status?: ("draft" | "published") | null;
 }
 /**
  * Specialised travel packages including volunteering, regional immersions, budget, and adventure.
@@ -456,8 +462,14 @@ export interface SpecialPackage {
    * URL-friendly identifier. Auto-generate from title.
    */
   slug: string;
-  category: 'volunteering' | 'hikkaduwa' | 'customised' | 'budget' | 'adventure' | 'other';
-  status: 'published' | 'draft';
+  category:
+    | "volunteering"
+    | "hikkaduwa"
+    | "customised"
+    | "budget"
+    | "adventure"
+    | "other";
+  status: "published" | "draft";
   featured?: boolean | null;
   coverImage: number | Media;
   gallery?:
@@ -478,8 +490,8 @@ export interface SpecialPackage {
         version: number;
         [k: string]: unknown;
       }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      direction: ("ltr" | "rtl") | null;
+      format: "left" | "start" | "center" | "right" | "end" | "justify" | "";
       indent: number;
       version: number;
     };
@@ -508,8 +520,9 @@ export interface SpecialPackage {
               version: number;
               [k: string]: unknown;
             }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            direction: ("ltr" | "rtl") | null;
+            format:
+              "left" | "start" | "center" | "right" | "end" | "justify" | "";
             indent: number;
             version: number;
           };
@@ -529,8 +542,8 @@ export interface SpecialPackage {
         version: number;
         [k: string]: unknown;
       }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      direction: ("ltr" | "rtl") | null;
+      format: "left" | "start" | "center" | "right" | "end" | "justify" | "";
       indent: number;
       version: number;
     };
@@ -574,7 +587,7 @@ export interface SpecialPackage {
   };
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  _status?: ("draft" | "published") | null;
 }
 /**
  * Bespoke tourism and guiding services offered by Anthony Holidays.
@@ -589,7 +602,7 @@ export interface Service {
    * URL-friendly identifier. Auto-generate from title.
    */
   slug: string;
-  status: 'published' | 'draft';
+  status: "published" | "draft";
   /**
    * Lower numbers appear first.
    */
@@ -603,8 +616,8 @@ export interface Service {
         version: number;
         [k: string]: unknown;
       }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      direction: ("ltr" | "rtl") | null;
+      format: "left" | "start" | "center" | "right" | "end" | "justify" | "";
       indent: number;
       version: number;
     };
@@ -641,7 +654,7 @@ export interface TeamMember {
    * Check if this is the company founder (featured prominently).
    */
   isFounder?: boolean | null;
-  status: 'published' | 'draft';
+  status: "published" | "draft";
   /**
    * Lower numbers appear first.
    */
@@ -661,8 +674,8 @@ export interface TeamMember {
         version: number;
         [k: string]: unknown;
       }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      direction: ("ltr" | "rtl") | null;
+      format: "left" | "start" | "center" | "right" | "end" | "justify" | "";
       indent: number;
       version: number;
     };
@@ -696,7 +709,7 @@ export interface JournalPost {
    * URL-friendly identifier. Auto-generate from title.
    */
   slug: string;
-  status: 'published' | 'draft';
+  status: "published" | "draft";
   publishedAt?: string | null;
   author?: string | null;
   coverImage: number | Media;
@@ -712,8 +725,8 @@ export interface JournalPost {
         version: number;
         [k: string]: unknown;
       }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      direction: ("ltr" | "rtl") | null;
+      format: "left" | "start" | "center" | "right" | "end" | "justify" | "";
       indent: number;
       version: number;
     };
@@ -753,7 +766,7 @@ export interface JournalPost {
   };
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  _status?: ("draft" | "published") | null;
 }
 /**
  * Guest testimonials and reviews.
@@ -770,7 +783,7 @@ export interface Testimonial {
   /**
    * Only reviews set to "Approved & Published" appear on the public website.
    */
-  status: 'pending' | 'published' | 'rejected' | 'draft';
+  status: "pending" | "published" | "rejected" | "draft";
   featured?: boolean | null;
   /**
    * Only include if guest has approved sharing their country.
@@ -806,7 +819,7 @@ export interface Testimonial {
  */
 export interface Inquiry {
   id: number;
-  status: 'new' | 'contacted' | 'confirmed' | 'planning' | 'closed';
+  status: "new" | "contacted" | "confirmed" | "planning" | "closed";
   /**
    * Private notes visible only to the team.
    */
@@ -815,7 +828,7 @@ export interface Inquiry {
   email: string;
   country: string;
   phone?: string | null;
-  preferredContact?: ('email' | 'whatsapp' | 'phone') | null;
+  preferredContact?: ("email" | "whatsapp" | "phone") | null;
   arrivalDate?: string | null;
   departureDate?: string | null;
   /**
@@ -832,20 +845,28 @@ export interface Inquiry {
     | null;
   travelInterests?:
     | (
-        | 'culture-heritage'
-        | 'wildlife-nature'
-        | 'beaches-coastal'
-        | 'hill-country-tea'
-        | 'adventure-outdoor'
-        | 'food-culture'
-        | 'private-tailormade'
+        | "culture-heritage"
+        | "wildlife-nature"
+        | "beaches-coastal"
+        | "hill-country-tea"
+        | "adventure-outdoor"
+        | "food-culture"
+        | "private-tailormade"
       )[]
     | null;
   accommodationPreference?:
-    ('luxury-boutique' | 'eco-lodges' | 'heritage-villas' | 'mid-range' | 'mix' | 'no-preference') | null;
+    | (
+        | "luxury-boutique"
+        | "eco-lodges"
+        | "heritage-villas"
+        | "mid-range"
+        | "mix"
+        | "no-preference"
+      )
+    | null;
   budgetPerPerson?: number | null;
-  budgetCurrency?: ('USD' | 'GBP' | 'EUR' | 'AUD' | 'CAD') | null;
-  travelPace?: ('relaxed' | 'balanced' | 'active') | null;
+  budgetCurrency?: ("USD" | "GBP" | "EUR" | "AUD" | "CAD") | null;
+  travelPace?: ("relaxed" | "balanced" | "active") | null;
   /**
    * If the enquiry is about a specific journey.
    */
@@ -893,44 +914,44 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
+        relationTo: "users";
         value: number | User;
       } | null)
     | ({
-        relationTo: 'media';
+        relationTo: "media";
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'journeys';
+        relationTo: "journeys";
         value: number | Journey;
       } | null)
     | ({
-        relationTo: 'special-packages';
+        relationTo: "special-packages";
         value: number | SpecialPackage;
       } | null)
     | ({
-        relationTo: 'services';
+        relationTo: "services";
         value: number | Service;
       } | null)
     | ({
-        relationTo: 'team-members';
+        relationTo: "team-members";
         value: number | TeamMember;
       } | null)
     | ({
-        relationTo: 'journal-posts';
+        relationTo: "journal-posts";
         value: number | JournalPost;
       } | null)
     | ({
-        relationTo: 'testimonials';
+        relationTo: "testimonials";
         value: number | Testimonial;
       } | null)
     | ({
-        relationTo: 'inquiries';
+        relationTo: "inquiries";
         value: number | Inquiry;
       } | null);
   globalSlug?: string | null;
   user: {
-    relationTo: 'users';
+    relationTo: "users";
     value: number | User;
   };
   updatedAt: string;
@@ -943,7 +964,7 @@ export interface PayloadLockedDocument {
 export interface PayloadPreference {
   id: number;
   user: {
-    relationTo: 'users';
+    relationTo: "users";
     value: number | User;
   };
   key?: string | null;
@@ -1434,7 +1455,7 @@ export interface SiteSetting {
     email?: string | null;
     phone?: string | null;
     /**
-     * Format: country code + number, no + or spaces (e.g. 94771234567)
+     * Format: country code + number, no + or spaces (e.g. 94703247929)
      */
     whatsappNumber?: string | null;
     address?: string | null;
@@ -1525,7 +1546,7 @@ export interface CollectionsWidget {
   data?: {
     [k: string]: unknown;
   };
-  width: 'full';
+  width: "full";
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1535,7 +1556,6 @@ export interface Auth {
   [k: string]: unknown;
 }
 
-
-declare module 'payload' {
+declare module "payload" {
   export interface GeneratedTypes extends Config {}
 }

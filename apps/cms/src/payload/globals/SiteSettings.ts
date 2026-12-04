@@ -58,7 +58,7 @@ export const SiteSettings: GlobalConfig = {
           label: "WhatsApp Number",
           admin: {
             description:
-              "Format: country code + number, no + or spaces (e.g. 94771234567)",
+              "Format: country code + number, no + or spaces (e.g. 94703247929)",
           },
           // PLACEHOLDER: Replace with actual WhatsApp number
         },
@@ -73,7 +73,8 @@ export const SiteSettings: GlobalConfig = {
           type: "text",
           label: "Google Maps Embed URL",
           admin: {
-            description: "Embed iframe src URL for the office location or Sri Lanka destination pin. Leave empty to use default Sri Lanka map placeholder.",
+            description:
+              "Embed iframe src URL for the office location or Sri Lanka destination pin. Leave empty to use default Sri Lanka map placeholder.",
           },
         },
       ],
@@ -87,25 +88,29 @@ export const SiteSettings: GlobalConfig = {
           name: "facebook",
           type: "text",
           label: "Facebook URL",
-          defaultValue: "https://www.facebook.com/profile.php?id=61595480729179&mibextid=wwXIfr",
+          defaultValue:
+            "https://www.facebook.com/profile.php?id=61595480729179&mibextid=wwXIfr",
         },
         {
           name: "instagram",
           type: "text",
           label: "Instagram URL",
-          defaultValue: "https://www.instagram.com/anthonyholidays?xtok=eHJpbjlpbXV6ajhr&utm_source=qr",
+          defaultValue:
+            "https://www.instagram.com/anthonyholidays?xtok=eHJpbjlpbXV6ajhr&utm_source=qr",
         },
         {
           name: "tiktok",
           type: "text",
           label: "TikTok URL",
-          defaultValue: "https://www.tiktok.com/@anthony.holidays?_r=1&_t=ZS-9AtbNBLoa3g",
+          defaultValue:
+            "https://www.tiktok.com/@anthony.holidays?_r=1&_t=ZS-9AtbNBLoa3g",
         },
         {
           name: "youtube",
           type: "text",
           label: "YouTube URL",
-          defaultValue: "https://youtube.com/@anthonyholidays?si=tm5qd-em3zdhROQJ",
+          defaultValue:
+            "https://youtube.com/@anthonyholidays?si=tm5qd-em3zdhROQJ",
         },
         {
           name: "twitter",
@@ -161,7 +166,8 @@ export const SiteSettings: GlobalConfig = {
           type: "text",
           label: "Google Analytics 4 Measurement ID",
           admin: {
-            description: "Format: G-XXXXXXXXXX. Enter when client provides Google Analytics 4 access.",
+            description:
+              "Format: G-XXXXXXXXXX. Enter when client provides Google Analytics 4 access.",
           },
         },
       ],
