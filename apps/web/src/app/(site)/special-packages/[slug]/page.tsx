@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Clock, Calendar, Check, X, ShieldAlert, ArrowRight, MessageSquare, ChevronRight } from 'lucide-react'
 import { getSpecialPackageBySlug, getSpecialPackages } from '@/lib/payload-data'
+import { buildPageMetadata } from '@/lib/seo'
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -14,23 +15,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const pkg = await getSpecialPackageBySlug(slug)
 
   if (!pkg) {
-    return { title: 'Package Not Found - Anthony Holidays' }
+    return {
+      title: 'Package Not Found',
+      robots: { index: false, follow: false },
+    }
   }
 
-  const title = (pkg as any).seo?.title || `${pkg.title} - Special Package`
+  const customTitle = (pkg as any).seo?.title?.trim()
+  const title = customTitle || `${pkg.title} - Special Package`
   const description = (pkg as any).seo?.description || pkg.excerpt || `Discover ${pkg.title} in Sri Lanka with Anthony Holidays.`
   const ogImage = (pkg as any).seo?.ogImage || pkg.coverImage
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    robots: (pkg as any).seo?.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: {
-      title,
-      description,
-      images: [{ url: ogImage }],
-    },
-  }
+    path: `/special-packages/${slug}`,
+    ogImage,
+    ogImageAlt: pkg.alt || pkg.title,
+    absoluteTitle: Boolean(customTitle),
+    noIndex: Boolean((pkg as any).seo?.noIndex),
+  })
 }
 
 export async function generateStaticParams() {

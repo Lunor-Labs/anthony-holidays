@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
 import { getSpecialPackages } from '@/lib/payload-data'
+import { buildPageMetadata } from '@/lib/seo'
 import { SpecialPackagesFilter } from '@/components/special-packages'
 import { PageHero } from '@/components/ui/PageHero'
 import { CallToActionSection } from '@/components/home/CallToActionSection'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Special Packages - Volunteering, Regional & Thematic Journeys',
   description:
     'Explore curated special travel packages in Sri Lanka: volunteering experiences, Hikkaduwa-based coastal explorations, smart budget tours, and wilderness adventures.',
-}
+  path: '/special-packages',
+})
 
 export default async function SpecialPackagesPage() {
   const packages = await getSpecialPackages()

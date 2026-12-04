@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions - Anthony Holidays",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Terms & Conditions",
   description:
     "Terms and conditions of inquiry and travel planning with Anthony Holidays Sri Lanka.",
-};
+  path: "/terms-and-conditions",
+});
 
 export default function TermsPage() {
   return (

@@ -5,7 +5,10 @@ import {
   getTestimonials,
   getJournalPosts,
   getServices,
+  getSiteSettings,
+  getMediaUrl,
 } from '@/lib/payload-data'
+import { buildPageMetadata, DEFAULT_OG_IMAGE } from '@/lib/seo'
 import {
   HeroSection,
   IntroSection,
@@ -19,23 +22,27 @@ import {
   CallToActionSection,
 } from '@/components/home'
 
-export const metadata: Metadata = {
-  title: 'Anthony Holidays - Expert-Led Sri Lanka Journeys',
-  description:
-    'Discover the authentic beauty of Sri Lanka with Anthony Holidays. Expert-led private tours crafted by licensed national tourist guide lecturers. Cultural heritage, wildlife, hill country, and coastal escapes.',
-  openGraph: {
-    title: 'Anthony Holidays - Expert-Led Sri Lanka Journeys',
-    description:
-      'Discover the authentic beauty of Sri Lanka with Anthony Holidays. Expert-led private tours and tailor-made journeys.',
-    images: [
-      {
-        url: '/images/og-home.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Sri Lanka - Anthony Holidays',
-      },
-    ],
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const siteSettings = await getSiteSettings()
+  const title =
+    siteSettings?.seo?.defaultTitle ||
+    'Anthony Holidays - Expert-Led Sri Lanka Journeys'
+  const description =
+    siteSettings?.seo?.defaultDescription ||
+    'Discover the authentic beauty of Sri Lanka with Anthony Holidays. Expert-led private tours crafted by licensed national tourist guide lecturers. Cultural heritage, wildlife, hill country, and coastal escapes.'
+  const ogImage = siteSettings?.seo?.defaultOgImage
+    ? getMediaUrl(siteSettings.seo.defaultOgImage)
+    : DEFAULT_OG_IMAGE
+
+  return buildPageMetadata({
+    title,
+    description,
+    path: '/',
+    ogImage,
+    ogImageAlt: 'Sri Lanka - Anthony Holidays',
+    absoluteTitle: true,
+    siteName: siteSettings?.companyName || 'Anthony Holidays',
+  })
 }
 
 export default async function HomePage() {

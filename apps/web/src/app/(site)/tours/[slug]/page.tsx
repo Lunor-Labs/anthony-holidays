@@ -10,6 +10,7 @@ import {
   JourneyFaq,
 } from "@/components/journeys";
 import { getJourneys, getJourneyBySlug, getSiteSettings } from "@/lib/payload-data";
+import { buildPageMetadata, getSiteUrl, toAbsoluteUrl } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
 
@@ -22,29 +23,26 @@ export async function generateMetadata({
   const journey = await getJourneyBySlug(slug);
 
   if (!journey) {
-    return { title: "Journey Not Found" };
+    return {
+      title: "Journey Not Found",
+      robots: { index: false, follow: false },
+    };
   }
 
-  const siteUrl = process.env.FRONTEND_URL || "http://localhost:3000";
-  const title = (journey as any).seo?.title || `${journey.title} - Anthony Holidays`;
+  const customTitle = (journey as any).seo?.title?.trim();
+  const title = customTitle || journey.title;
   const description = (journey as any).seo?.description || journey.excerpt;
   const ogImage = (journey as any).seo?.ogImage || journey.coverImage;
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    robots: (journey as any).seo?.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: {
-      title,
-      description,
-      images: [{ url: ogImage, alt: journey.alt }],
-      type: "website",
-      url: `${siteUrl}/tours/${slug}`,
-    },
-    alternates: {
-      canonical: `${siteUrl}/tours/${slug}`,
-    },
-  };
+    path: `/tours/${slug}`,
+    ogImage,
+    ogImageAlt: journey.alt,
+    absoluteTitle: Boolean(customTitle),
+    noIndex: Boolean((journey as any).seo?.noIndex),
+  });
 }
 
 export async function generateStaticParams() {
@@ -77,7 +75,7 @@ export default async function JourneyDetailPage({
     `Hello, I'm interested in the "${journey.title}" journey. Could you provide more information?`
   );
 
-  const siteUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+  const siteUrl = getSiteUrl();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -100,7 +98,7 @@ export default async function JourneyDetailPage({
       url: siteUrl,
     },
     url: `${siteUrl}/tours/${slug}`,
-    image: journey.coverImage,
+    image: toAbsoluteUrl(journey.coverImage, siteUrl),
     inLanguage: "en",
     offers: {
       "@type": "Offer",

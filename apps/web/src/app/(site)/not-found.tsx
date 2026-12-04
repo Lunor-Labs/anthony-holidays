@@ -4,6 +4,7 @@ import { Compass, ArrowRight, Home } from "lucide-react";
 export const metadata = {
   title: "404 - Trail Not Found",
   description: "The requested page could not be found on Anthony Holidays.",
+  robots: { index: false, follow: false },
 };
 
 export default function NotFound() {

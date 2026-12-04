@@ -5,6 +5,7 @@ import "@/app/globals.css";
 export const metadata = {
   title: "404 - Page Not Found · Anthony Holidays",
   description: "The requested page could not be found on Anthony Holidays.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootNotFound() {

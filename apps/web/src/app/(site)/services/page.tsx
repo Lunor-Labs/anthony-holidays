@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
 import { getServices } from '@/lib/payload-data'
+import { buildPageMetadata } from '@/lib/seo'
 import { ServiceCard } from '@/components/services'
 import { PageHero } from '@/components/ui/PageHero'
 import { CallToActionSection } from '@/components/home/CallToActionSection'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Our Services - Licensed Guiding & Chauffeur Travel Sri Lanka',
   description:
     'Professional travel services across Sri Lanka: Licensed National Tourist Guide Lecturers, luxury chauffeur transport, bespoke itinerary design, airport transfers, and wildlife guiding.',
-}
+  path: '/services',
+})
 
 import Link from 'next/link'
 import { Compass, ArrowRight } from 'lucide-react'

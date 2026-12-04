@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { getJournalPosts, getJournalPostBySlug } from "@/lib/payload-data";
+import { buildPageMetadata } from "@/lib/seo";
 import { JournalPostHeader } from "@/components/journal";
 import { RichText } from "@/components/ui/RichText";
 
@@ -21,22 +22,28 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const article = await getJournalPostBySlug(slug);
-  if (!article) return { title: "Article Not Found" };
+  if (!article) {
+    return {
+      title: "Article Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
 
-  const title = (article as any).seo?.title || `${article.title} - Anthony Holidays Blog`;
+  const customTitle = (article as any).seo?.title?.trim();
+  const title = customTitle || `${article.title} - Journal`;
   const description = (article as any).seo?.description || article.excerpt;
   const ogImage = (article as any).seo?.ogImage || (article as any).image || (article as any).coverImage;
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    robots: (article as any).seo?.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: {
-      title,
-      description,
-      images: [{ url: ogImage }],
-    },
-  };
+    path: `/blog/${slug}`,
+    ogImage,
+    ogImageAlt: article.title,
+    ogType: "article",
+    absoluteTitle: Boolean(customTitle),
+    noIndex: Boolean((article as any).seo?.noIndex),
+  });
 }
 
 export default async function JournalPostPage({

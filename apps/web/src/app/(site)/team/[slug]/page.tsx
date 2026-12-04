@@ -13,6 +13,7 @@ import {
   Calendar,
 } from 'lucide-react'
 import { getTeamMembers, getTeamMemberBySlug, getSiteSettings } from '@/lib/payload-data'
+import { buildPageMetadata, getSiteUrl, toAbsoluteUrl } from '@/lib/seo'
 import { getWhatsAppUrl } from '@/lib/utils'
 import { CallToActionSection } from '@/components/home/CallToActionSection'
 
@@ -27,25 +28,24 @@ export async function generateMetadata({
   const member = await getTeamMemberBySlug(slug)
 
   if (!member) {
-    return { title: 'Team Member Not Found - Anthony Holidays' }
+    return {
+      title: 'Team Member Not Found',
+      robots: { index: false, follow: false },
+    }
   }
 
-  const siteUrl = process.env.FRONTEND_URL || 'http://localhost:3000'
+  const description = member.bio
+    ? member.bio.slice(0, 160)
+    : `Learn more about ${member.name}, Licensed National Tourist Guide Lecturer at Anthony Holidays.`
 
-  return {
-    title: `${member.name} - ${member.role} | Anthony Holidays Sri Lanka`,
-    description: member.bio ? member.bio.slice(0, 160) : `Learn more about ${member.name}, Licensed National Tourist Guide Lecturer at Anthony Holidays.`,
-    openGraph: {
-      title: `${member.name} - ${member.role}`,
-      description: member.bio ? member.bio.slice(0, 160) : `Licensed Guide Lecturer at Anthony Holidays Sri Lanka`,
-      images: [{ url: member.photo, alt: member.name }],
-      type: 'profile',
-      url: `${siteUrl}/team/${slug}`,
-    },
-    alternates: {
-      canonical: `${siteUrl}/team/${slug}`,
-    },
-  }
+  return buildPageMetadata({
+    title: `${member.name} - ${member.role}`,
+    description,
+    path: `/team/${slug}`,
+    ogImage: member.photo,
+    ogImageAlt: member.name,
+    ogType: 'profile',
+  })
 }
 
 export async function generateStaticParams() {
@@ -82,16 +82,18 @@ export default async function SingleTeamMemberPage({
     ? member.bio.split('\n\n').map((p: string) => p.trim()).filter(Boolean)
     : []
 
+  const siteUrl = getSiteUrl()
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: member.name,
     jobTitle: member.role,
-    image: member.photo,
+    image: toAbsoluteUrl(member.photo, siteUrl),
     worksFor: {
       '@type': 'TravelAgency',
       name: 'Anthony Holidays',
-      url: process.env.FRONTEND_URL || 'http://localhost:3000',
+      url: siteUrl,
     },
     knowsAbout: member.specialties,
     knowsLanguage: member.languages,

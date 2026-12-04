@@ -145,6 +145,8 @@ export async function getJourneys() {
           ? doc.categories.map((c: any) => (typeof c === 'object' ? c.slug || c.title : String(c)))
           : ['cultural-heritage'],
         featured: Boolean(doc.featured),
+        updatedAt: doc.updatedAt || null,
+        seo: doc.seo ? { noIndex: Boolean(doc.seo.noIndex) } : undefined,
       }))
     }
   } catch (err) {
@@ -278,6 +280,8 @@ export async function getJournalPosts() {
         readTime: '6 min read',
         coverImage: getMediaUrl(doc.coverImage),
         image: getMediaUrl(doc.coverImage),
+        updatedAt: doc.updatedAt || doc.publishedAt || null,
+        seo: doc.seo ? { noIndex: Boolean(doc.seo.noIndex) } : undefined,
       }))
     }
   } catch (err) {
@@ -456,6 +460,8 @@ export async function getSpecialPackages() {
         alt: (doc.coverImage && typeof doc.coverImage === 'object' && doc.coverImage.alt) || doc.title || '',
         activities: Array.isArray(doc.activities) && doc.activities.length > 0 ? doc.activities : [],
         featured: Boolean(doc.featured),
+        updatedAt: doc.updatedAt || null,
+        seo: doc.seo ? { noIndex: Boolean(doc.seo.noIndex) } : undefined,
       }))
     }
   } catch (err) {
@@ -591,6 +597,7 @@ export async function getTeamMembers() {
           ? doc.languages.map((l: any) => l.language || String(l))
           : [],
         displayOrder: doc.displayOrder ?? 0,
+        updatedAt: doc.updatedAt || null,
       }))
     }
   } catch (err) {
