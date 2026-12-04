@@ -10,6 +10,7 @@ import {
   JourneyFaq,
 } from "@/components/journeys";
 import { getJourneys, getJourneyBySlug, getSiteSettings } from "@/lib/payload-data";
+import { buildBreadcrumbJsonLd, buildPageMetadata, getSiteUrl, toAbsoluteUrl } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
 
@@ -22,29 +23,26 @@ export async function generateMetadata({
   const journey = await getJourneyBySlug(slug);
 
   if (!journey) {
-    return { title: "Journey Not Found" };
+    return {
+      title: "Journey Not Found",
+      robots: { index: false, follow: false },
+    };
   }
 
-  const siteUrl = process.env.FRONTEND_URL || "http://localhost:3000";
-  const title = (journey as any).seo?.title || `${journey.title} - Anthony Holidays`;
+  const customTitle = (journey as any).seo?.title?.trim();
+  const title = customTitle || journey.title;
   const description = (journey as any).seo?.description || journey.excerpt;
   const ogImage = (journey as any).seo?.ogImage || journey.coverImage;
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    robots: (journey as any).seo?.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: {
-      title,
-      description,
-      images: [{ url: ogImage, alt: journey.alt }],
-      type: "website",
-      url: `${siteUrl}/tours/${slug}`,
-    },
-    alternates: {
-      canonical: `${siteUrl}/tours/${slug}`,
-    },
-  };
+    path: `/tours/${slug}`,
+    ogImage,
+    ogImageAlt: journey.alt,
+    absoluteTitle: Boolean(customTitle),
+    noIndex: Boolean((journey as any).seo?.noIndex),
+  });
 }
 
 export async function generateStaticParams() {
@@ -77,14 +75,18 @@ export default async function JourneyDetailPage({
     `Hello, I'm interested in the "${journey.title}" journey. Could you provide more information?`
   );
 
-  const siteUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+  const siteUrl = getSiteUrl();
+  const tourUrl = `${siteUrl}/tours/${slug}`;
 
-  const jsonLd = {
+  const touristTripJsonLd = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
     name: journey.title,
     description: journey.excerpt,
-    touristType: "Culture",
+    touristType:
+      journey.categories && journey.categories.length > 0
+        ? journey.categories.map((c: string) => c.replace(/-/g, " "))
+        : "Cultural Heritage & Private Tours",
     itinerary: journey.itinerary.map((day: any) => ({
       "@type": "Event",
       name: `Day ${day.day}: ${day.title}`,
@@ -96,15 +98,23 @@ export default async function JourneyDetailPage({
     })),
     provider: {
       "@type": "TravelAgency",
+      "@id": `${siteUrl}/#organization`,
       name: "Anthony Holidays",
       url: siteUrl,
     },
-    url: `${siteUrl}/tours/${slug}`,
-    image: journey.coverImage,
+    url: tourUrl,
+    image: toAbsoluteUrl(journey.coverImage, siteUrl),
     inLanguage: "en",
     offers: {
       "@type": "Offer",
+      url: tourUrl,
       availability: "https://schema.org/InStock",
+      ...(journey.pricing?.priceFrom
+        ? {
+            price: journey.pricing.priceFrom,
+            priceCurrency: journey.pricing.currency || "USD",
+          }
+        : {}),
       itemOffered: {
         "@type": "TouristTrip",
         name: journey.title,
@@ -112,12 +122,47 @@ export default async function JourneyDetailPage({
     },
   };
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd(
+    [
+      { name: "Home", path: "/" },
+      { name: "Tour Packages", path: "/tours" },
+      { name: journey.title, path: `/tours/${slug}` },
+    ],
+    siteUrl
+  );
+
+  const faqJsonLd =
+    journey.faqs && journey.faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: journey.faqs.map((faq: { question: string; answer: string }) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(touristTripJsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
 
       {/* Journey Hero */}
       <JourneyHero

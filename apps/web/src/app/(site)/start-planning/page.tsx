@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import { StartPlanningForm } from '@/components/planning/StartPlanningForm'
+import { buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Start Planning Your Journey - Bespoke Sri Lanka Itineraries',
   description:
     'Begin your tailor-made journey with Anthony Holidays. Tell our Licensed National Tourist Guide Lecturers your dreams, pace, and interests.',
-}
+  path: '/start-planning',
+})
 
 export default async function StartPlanningPage({
   searchParams,

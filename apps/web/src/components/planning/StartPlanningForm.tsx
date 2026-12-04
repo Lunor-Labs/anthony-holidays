@@ -1,59 +1,65 @@
-'use client'
+"use client";
 
-import React, { useState } from 'react'
-import { Check, ArrowRight, ArrowLeft, Send, Sparkles } from 'lucide-react'
-import { TurnstileWidget } from '@/components/ui/TurnstileWidget'
-import { getRecaptchaToken } from '@/lib/recaptcha-client'
+import React, { useState } from "react";
+import { Check, ArrowRight, ArrowLeft, Send, Sparkles } from "lucide-react";
+import { TurnstileWidget } from "@/components/ui/TurnstileWidget";
+import { getRecaptchaToken } from "@/lib/recaptcha-client";
 
-export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: string }) {
-  const [step, setStep] = useState(1)
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
-  const [errorMessage, setErrorMessage] = useState('')
-  const [turnstileToken, setTurnstileToken] = useState('')
+export function StartPlanningForm({
+  preselectedTour = "",
+}: {
+  preselectedTour?: string;
+}) {
+  const [step, setStep] = useState(1);
+  const [status, setStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   const [formData, setFormData] = useState({
     // Step 1: Traveller
-    fullName: '',
-    email: '',
-    phone: '',
-    country: '',
-    contactPreference: 'WhatsApp',
+    fullName: "",
+    email: "",
+    phone: "",
+    country: "",
+    contactPreference: "WhatsApp",
 
     // Step 2: Dates & Group
-    arrivalDate: '',
-    departureDate: '',
+    arrivalDate: "",
+    departureDate: "",
     travellerCount: 2,
     childrenCount: 0,
     interests: [] as string[],
     destinations: [] as string[],
-    pace: 'Balanced & Leisurely',
-    budgetTier: 'Luxury Boutique ($350 - $600/day)',
+    pace: "Balanced & Leisurely",
+    budgetTier: "Luxury Boutique ($350 - $600/day)",
 
     // Step 3: Specifics
     selectedTour: preselectedTour,
-    specialRequests: '',
+    specialRequests: "",
     consent: false,
-  })
+  });
 
   const interestOptions = [
-    'Ancient Heritage & Archaeology',
-    'Wildlife & Leopard Safaris',
-    'Ceylon Tea Estates & Hiking',
-    'Private Coastal Escapes & Surfing',
-    'Authentic Culinary & Spice Trails',
-    'Ayurveda & Holistic Wellness',
-  ]
+    "Ancient Heritage & Archaeology",
+    "Wildlife & Leopard Safaris",
+    "Ceylon Tea Estates & Hiking",
+    "Private Coastal Escapes & Surfing",
+    "Authentic Culinary & Spice Trails",
+    "Ayurveda & Holistic Wellness",
+  ];
 
   const destinationOptions = [
-    'Sigiriya & Cultural Triangle',
-    'Kandy & Temple of the Tooth',
-    'Hatton & Tea Country',
-    'Ella & Highlands',
-    'Yala & Wildlife Parks',
-    'Galle Fort & Southern Coast',
-    'Bentota & West Beaches',
-    'Trincomalee & East Coast',
-  ]
+    "Sigiriya & Cultural Triangle",
+    "Kandy & Temple of the Tooth",
+    "Hatton & Tea Country",
+    "Ella & Highlands",
+    "Yala & Wildlife Parks",
+    "Galle Fort & Southern Coast",
+    "Bentota & West Beaches",
+    "Trincomalee & East Coast",
+  ];
 
   const toggleInterest = (item: string) => {
     setFormData((prev) => ({
@@ -61,8 +67,8 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
       interests: prev.interests.includes(item)
         ? prev.interests.filter((i) => i !== item)
         : [...prev.interests, item],
-    }))
-  }
+    }));
+  };
 
   const toggleDestination = (item: string) => {
     setFormData((prev) => ({
@@ -70,32 +76,32 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
       destinations: prev.destinations.includes(item)
         ? prev.destinations.filter((d) => d !== item)
         : [...prev.destinations, item],
-    }))
-  }
+    }));
+  };
 
-  const [websiteTrap, setWebsiteTrap] = useState('')
+  const [websiteTrap, setWebsiteTrap] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     if (!formData.consent) {
-      alert('Please agree to the privacy terms to submit your inquiry.')
-      return
+      alert("Please agree to the privacy terms to submit your inquiry.");
+      return;
     }
     if (!turnstileToken) {
-      alert('Please complete the security check before submitting.')
-      return
+      alert("Please complete the security check before submitting.");
+      return;
     }
 
-    setStatus('submitting')
-    setErrorMessage('')
+    setStatus("submitting");
+    setErrorMessage("");
 
     try {
       // Execute Google reCAPTCHA v3
-      const recaptchaToken = await getRecaptchaToken('enquiry_submission')
+      const recaptchaToken = await getRecaptchaToken("enquiry_submission");
 
-      const res = await fetch('/api/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fullName: formData.fullName,
           email: formData.email,
@@ -119,22 +125,27 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
           cf_turnstile_response: turnstileToken,
           g_recaptcha_response: recaptchaToken,
         }),
-      })
+      });
 
       if (res.ok) {
-        setStatus('success')
+        setStatus("success");
       } else {
-        const errorData = await res.json().catch(() => ({}))
-        setErrorMessage(errorData.error || 'Unable to submit enquiry. Please try again or reach out on WhatsApp.')
-        setStatus('error')
+        const errorData = await res.json().catch(() => ({}));
+        setErrorMessage(
+          errorData.error ||
+            "Unable to submit enquiry. Please try again or reach out on WhatsApp.",
+        );
+        setStatus("error");
       }
     } catch {
-      setStatus('error')
-      setErrorMessage('A network error occurred. Please try again or message us on WhatsApp.')
+      setStatus("error");
+      setErrorMessage(
+        "A network error occurred. Please try again or message us on WhatsApp.",
+      );
     }
-  }
+  };
 
-  if (status === 'success') {
+  if (status === "success") {
     return (
       <div className="bg-surface border border-sand p-10 sm:p-14 rounded-sm text-center max-w-2xl mx-auto shadow-sm">
         <div className="w-16 h-16 bg-primary text-accent rounded-full flex items-center justify-center mx-auto mb-6">
@@ -144,13 +155,15 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
           Ayubowan! We have received your journey enquiry.
         </h2>
         <p className="text-stone leading-relaxed mb-6 text-sm sm:text-base">
-          Thank you, <strong>{formData.fullName}</strong>. A dedicated National Tourist Guide Lecturer from Anthony Holidays will review your preferences and craft a preliminary custom proposal within 24 hours.
+          Thank you, <strong>{formData.fullName}</strong>. A dedicated National
+          Tourist Guide Lecturer from Anthony Holidays will review your
+          preferences and craft a preliminary custom proposal within 24 hours.
         </p>
         <p className="text-xs text-muted mb-8">
           A confirmation summary has been dispatched to {formData.email}.
         </p>
         <a
-          href="https://wa.me/94771234567"
+          href="https://wa.me/94703247929"
           target="_blank"
           rel="noopener noreferrer"
           className="btn btn-primary"
@@ -158,7 +171,7 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
           Message Us on WhatsApp for Immediate Inquiries
         </a>
       </div>
-    )
+    );
   }
 
   return (
@@ -170,19 +183,19 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
             <span
               className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold ${
                 step === s
-                  ? 'bg-primary text-accent'
+                  ? "bg-primary text-accent"
                   : step > s
-                  ? 'bg-secondary text-white'
-                  : 'bg-cream text-muted'
+                    ? "bg-secondary text-white"
+                    : "bg-cream text-muted"
               }`}
             >
               {step > s ? <Check className="w-4 h-4" /> : s}
             </span>
             <span className="text-xs hidden md:inline text-subtle font-medium">
-              {s === 1 && 'Traveller Details'}
-              {s === 2 && 'Dates & Preferences'}
-              {s === 3 && 'Custom Itinerary'}
-              {s === 4 && 'Review & Submit'}
+              {s === 1 && "Traveller Details"}
+              {s === 2 && "Dates & Preferences"}
+              {s === 3 && "Custom Itinerary"}
+              {s === 4 && "Review & Submit"}
             </span>
           </div>
         ))}
@@ -204,9 +217,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
         {/* STEP 1: Traveller Details */}
         {step === 1 && (
           <div className="space-y-6">
-            <h3 className="font-serif text-2xl text-primary font-light">
+            <h2 className="font-serif text-2xl text-primary font-light">
               1. Your Contact Information
-            </h3>
+            </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <label className="block text-xs uppercase tracking-wider text-subtle mb-2 font-medium">
@@ -216,7 +229,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                   type="text"
                   required
                   value={formData.fullName}
-                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, fullName: e.target.value })
+                  }
                   placeholder="e.g. Lord & Lady Hamilton"
                   className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
                 />
@@ -230,7 +245,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                   type="email"
                   required
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, email: e.target.value })
+                  }
                   placeholder="hamilton@example.com"
                   className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
                 />
@@ -244,7 +261,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                   type="text"
                   required
                   value={formData.country}
-                  onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, country: e.target.value })
+                  }
                   placeholder="e.g. United Kingdom / Switzerland"
                   className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
                 />
@@ -258,7 +277,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                   type="tel"
                   required
                   value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, phone: e.target.value })
+                  }
                   placeholder="+44 7911 123456"
                   className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
                 />
@@ -270,14 +291,22 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                 Preferred Mode of Communication
               </label>
               <div className="flex gap-4">
-                {['WhatsApp', 'Email', 'Phone Call'].map((opt) => (
-                  <label key={opt} className="flex items-center gap-2 text-sm text-deep cursor-pointer">
+                {["WhatsApp", "Email", "Phone Call"].map((opt) => (
+                  <label
+                    key={opt}
+                    className="flex items-center gap-2 text-sm text-deep cursor-pointer"
+                  >
                     <input
                       type="radio"
                       name="contactPreference"
                       value={opt}
                       checked={formData.contactPreference === opt}
-                      onChange={(e) => setFormData({ ...formData, contactPreference: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          contactPreference: e.target.value,
+                        })
+                      }
                       className="accent-primary"
                     />
                     {opt}
@@ -290,11 +319,16 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
               <button
                 type="button"
                 onClick={() => {
-                  if (!formData.fullName || !formData.email || !formData.country || !formData.phone) {
-                    alert('Please complete all required fields.')
-                    return
+                  if (
+                    !formData.fullName ||
+                    !formData.email ||
+                    !formData.country ||
+                    !formData.phone
+                  ) {
+                    alert("Please complete all required fields.");
+                    return;
                   }
-                  setStep(2)
+                  setStep(2);
                 }}
                 className="btn btn-primary"
               >
@@ -308,9 +342,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
         {/* STEP 2: Dates, Group, Interests */}
         {step === 2 && (
           <div className="space-y-6">
-            <h3 className="font-serif text-2xl text-primary font-light">
+            <h2 className="font-serif text-2xl text-primary font-light">
               2. When and Who is Travelling?
-            </h3>
+            </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
@@ -320,7 +354,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                 <input
                   type="date"
                   value={formData.arrivalDate}
-                  onChange={(e) => setFormData({ ...formData, arrivalDate: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, arrivalDate: e.target.value })
+                  }
                   className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
                 />
               </div>
@@ -332,7 +368,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                 <input
                   type="date"
                   value={formData.departureDate}
-                  onChange={(e) => setFormData({ ...formData, departureDate: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, departureDate: e.target.value })
+                  }
                   className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
                 />
               </div>
@@ -343,12 +381,17 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                 </label>
                 <select
                   value={formData.travellerCount}
-                  onChange={(e) => setFormData({ ...formData, travellerCount: Number(e.target.value) })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      travellerCount: Number(e.target.value),
+                    })
+                  }
                   className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
                 >
-                  {[1, 2, 3, 4, 5, 6, 7, 8, '9+'].map((num) => (
-                    <option key={num} value={typeof num === 'number' ? num : 9}>
-                      {num} {num === 1 ? 'Adult' : 'Adults'}
+                  {[1, 2, 3, 4, 5, 6, 7, 8, "9+"].map((num) => (
+                    <option key={num} value={typeof num === "number" ? num : 9}>
+                      {num} {num === 1 ? "Adult" : "Adults"}
                     </option>
                   ))}
                 </select>
@@ -360,11 +403,16 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                 </label>
                 <select
                   value={formData.childrenCount}
-                  onChange={(e) => setFormData({ ...formData, childrenCount: Number(e.target.value) })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      childrenCount: Number(e.target.value),
+                    })
+                  }
                   className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
                 >
-                  {[0, 1, 2, 3, 4, '5+'].map((num) => (
-                    <option key={num} value={typeof num === 'number' ? num : 5}>
+                  {[0, 1, 2, 3, 4, "5+"].map((num) => (
+                    <option key={num} value={typeof num === "number" ? num : 5}>
                       {num} Children
                     </option>
                   ))}
@@ -384,8 +432,8 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                     onClick={() => toggleInterest(opt)}
                     className={`text-left px-4 py-2.5 text-xs rounded-sm border transition-all ${
                       formData.interests.includes(opt)
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-surface text-charcoal border-sand hover:border-primary'
+                        ? "bg-primary text-white border-primary"
+                        : "bg-surface text-charcoal border-sand hover:border-primary"
                     }`}
                   >
                     {opt}
@@ -406,8 +454,8 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                     onClick={() => toggleDestination(dest)}
                     className={`text-left px-4 py-2.5 text-xs rounded-sm border transition-all ${
                       formData.destinations.includes(dest)
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-surface text-charcoal border-sand hover:border-primary'
+                        ? "bg-primary text-white border-primary"
+                        : "bg-surface text-charcoal border-sand hover:border-primary"
                     }`}
                   >
                     {dest}
@@ -440,9 +488,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
         {/* STEP 3: Specifics & Pace */}
         {step === 3 && (
           <div className="space-y-6">
-            <h3 className="font-serif text-2xl text-primary font-light">
+            <h2 className="font-serif text-2xl text-primary font-light">
               3. Itinerary Nuances & Pace
-            </h3>
+            </h2>
 
             <div>
               <label className="block text-xs uppercase tracking-wider text-subtle mb-2 font-medium">
@@ -451,7 +499,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
               <input
                 type="text"
                 value={formData.selectedTour}
-                onChange={(e) => setFormData({ ...formData, selectedTour: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, selectedTour: e.target.value })
+                }
                 placeholder="e.g. Ceylon Heritage & Wildlife Sanctuary (12 Days)"
                 className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
               />
@@ -464,12 +514,20 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                 </label>
                 <select
                   value={formData.pace}
-                  onChange={(e) => setFormData({ ...formData, pace: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, pace: e.target.value })
+                  }
                   className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
                 >
-                  <option value="Slow & Immersive (3-4 nights per destination)">Slow & Immersive (3-4 nights per location)</option>
-                  <option value="Balanced & Leisurely (2-3 nights per destination)">Balanced & Leisurely (2-3 nights per location)</option>
-                  <option value="Comprehensive & Active (1-2 nights per destination)">Comprehensive & Active (1-2 nights per location)</option>
+                  <option value="Slow & Immersive (3-4 nights per destination)">
+                    Slow & Immersive (3-4 nights per location)
+                  </option>
+                  <option value="Balanced & Leisurely (2-3 nights per destination)">
+                    Balanced & Leisurely (2-3 nights per location)
+                  </option>
+                  <option value="Comprehensive & Active (1-2 nights per destination)">
+                    Comprehensive & Active (1-2 nights per location)
+                  </option>
                 </select>
               </div>
 
@@ -479,12 +537,20 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                 </label>
                 <select
                   value={formData.budgetTier}
-                  onChange={(e) => setFormData({ ...formData, budgetTier: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, budgetTier: e.target.value })
+                  }
                   className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
                 >
-                  <option value="Ultra-Luxury & Private Villas ($700+ / day / person)">Ultra-Luxury & Private Villas ($700+ / day)</option>
-                  <option value="Luxury Boutique ($350 - $600 / day / person)">Luxury Boutique ($350 - $600 / day)</option>
-                  <option value="Refined 4-5 Star Comfort ($200 - $350 / day / person)">Refined 4-5 Star Comfort ($200 - $350 / day)</option>
+                  <option value="Ultra-Luxury & Private Villas ($700+ / day / person)">
+                    Ultra-Luxury & Private Villas ($700+ / day)
+                  </option>
+                  <option value="Luxury Boutique ($350 - $600 / day / person)">
+                    Luxury Boutique ($350 - $600 / day)
+                  </option>
+                  <option value="Refined 4-5 Star Comfort ($200 - $350 / day / person)">
+                    Refined 4-5 Star Comfort ($200 - $350 / day)
+                  </option>
                 </select>
               </div>
             </div>
@@ -496,7 +562,9 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
               <textarea
                 rows={4}
                 value={formData.specialRequests}
-                onChange={(e) => setFormData({ ...formData, specialRequests: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, specialRequests: e.target.value })
+                }
                 placeholder="Mention dietary preferences, anniversary celebrations, photography interests, mobility requirements, or specific sites you yearn to visit."
                 className="w-full px-4 py-3 bg-surface border border-sand rounded-sm text-sm focus:outline-none focus:border-primary"
               />
@@ -526,59 +594,97 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
         {/* STEP 4: Review & Submit */}
         {step === 4 && (
           <div className="space-y-6">
-            <h3 className="font-serif text-2xl text-primary font-light">
+            <h2 className="font-serif text-2xl text-primary font-light">
               4. Review Your Inquiry
-            </h3>
+            </h2>
 
             <div className="bg-surface p-6 rounded-sm border border-sand space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-4 pb-4 border-b border-sand">
                 <div>
-                  <span className="text-muted uppercase tracking-wider block">Lead Traveller</span>
-                  <span className="font-medium text-primary text-sm">{formData.fullName}</span>
+                  <span className="text-muted uppercase tracking-wider block">
+                    Lead Traveller
+                  </span>
+                  <span className="font-medium text-primary text-sm">
+                    {formData.fullName}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-muted uppercase tracking-wider block">Contact</span>
-                  <span className="font-medium text-primary text-sm">{formData.email} ({formData.phone})</span>
+                  <span className="text-muted uppercase tracking-wider block">
+                    Contact
+                  </span>
+                  <span className="font-medium text-primary text-sm">
+                    {formData.email} ({formData.phone})
+                  </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 border-b border-sand">
                 <div>
-                  <span className="text-muted uppercase tracking-wider block">Country</span>
-                  <span className="font-medium text-primary">{formData.country}</span>
+                  <span className="text-muted uppercase tracking-wider block">
+                    Country
+                  </span>
+                  <span className="font-medium text-primary">
+                    {formData.country}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-muted uppercase tracking-wider block">Party Size</span>
-                  <span className="font-medium text-primary">{formData.travellerCount} Adults, {formData.childrenCount} Children</span>
+                  <span className="text-muted uppercase tracking-wider block">
+                    Party Size
+                  </span>
+                  <span className="font-medium text-primary">
+                    {formData.travellerCount} Adults, {formData.childrenCount}{" "}
+                    Children
+                  </span>
                 </div>
                 <div>
-                  <span className="text-muted uppercase tracking-wider block">Dates</span>
-                  <span className="font-medium text-primary">{formData.arrivalDate || 'Flexible'} to {formData.departureDate || 'Flexible'}</span>
+                  <span className="text-muted uppercase tracking-wider block">
+                    Dates
+                  </span>
+                  <span className="font-medium text-primary">
+                    {formData.arrivalDate || "Flexible"} to{" "}
+                    {formData.departureDate || "Flexible"}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-muted uppercase tracking-wider block">Pace</span>
-                  <span className="font-medium text-primary">{formData.pace}</span>
+                  <span className="text-muted uppercase tracking-wider block">
+                    Pace
+                  </span>
+                  <span className="font-medium text-primary">
+                    {formData.pace}
+                  </span>
                 </div>
               </div>
 
               {formData.interests.length > 0 && (
                 <div>
-                  <span className="text-muted uppercase tracking-wider block mb-1">Interests</span>
-                  <span className="text-primary">{formData.interests.join(', ')}</span>
+                  <span className="text-muted uppercase tracking-wider block mb-1">
+                    Interests
+                  </span>
+                  <span className="text-primary">
+                    {formData.interests.join(", ")}
+                  </span>
                 </div>
               )}
 
               {formData.destinations.length > 0 && (
                 <div>
-                  <span className="text-muted uppercase tracking-wider block mb-1">Preferred Destinations</span>
-                  <span className="text-primary">{formData.destinations.join(', ')}</span>
+                  <span className="text-muted uppercase tracking-wider block mb-1">
+                    Preferred Destinations
+                  </span>
+                  <span className="text-primary">
+                    {formData.destinations.join(", ")}
+                  </span>
                 </div>
               )}
 
               {formData.specialRequests && (
                 <div>
-                  <span className="text-muted uppercase tracking-wider block mb-1">Special Requests</span>
-                  <p className="text-primary italic">{formData.specialRequests}</p>
+                  <span className="text-muted uppercase tracking-wider block mb-1">
+                    Special Requests
+                  </span>
+                  <p className="text-primary italic">
+                    {formData.specialRequests}
+                  </p>
                 </div>
               )}
             </div>
@@ -589,11 +695,15 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
                   type="checkbox"
                   required
                   checked={formData.consent}
-                  onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, consent: e.target.checked })
+                  }
                   className="mt-1 accent-primary"
                 />
                 <span className="text-xs text-subtle leading-relaxed">
-                  I consent to Anthony Holidays processing my travel inquiry details to formulate a bespoke itinerary in accordance with their privacy policy.
+                  I consent to Anthony Holidays processing my travel inquiry
+                  details to formulate a bespoke itinerary in accordance with
+                  their privacy policy.
                 </span>
               </label>
             </div>
@@ -607,7 +717,7 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
             {/* Cloudflare Turnstile Widget */}
             <TurnstileWidget
               onVerify={(token) => setTurnstileToken(token)}
-              onExpire={() => setTurnstileToken('')}
+              onExpire={() => setTurnstileToken("")}
             />
 
             <div className="pt-6 flex justify-between items-center">
@@ -622,11 +732,11 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
 
               <button
                 type="submit"
-                disabled={status === 'submitting'}
+                disabled={status === "submitting"}
                 className="btn btn-primary disabled:opacity-50"
               >
-                {status === 'submitting' ? (
-                  'Transmitting Proposal...'
+                {status === "submitting" ? (
+                  "Transmitting Proposal..."
                 ) : (
                   <>
                     <Send size={15} />
@@ -639,5 +749,5 @@ export function StartPlanningForm({ preselectedTour = '' }: { preselectedTour?: 
         )}
       </form>
     </div>
-  )
+  );
 }

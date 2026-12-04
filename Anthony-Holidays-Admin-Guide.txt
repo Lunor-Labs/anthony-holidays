@@ -526,7 +526,7 @@ CONTACT INFORMATION
   Email                 : Main contact email address
   Phone Number          : Main contact phone number (include country code)
   WhatsApp Number       : Format: country code + number, no spaces or + sign
-                          Example: 94771234567
+                          Example: 94703247929
   Business Address      : Full company address (shown on contact page)
   Google Maps Embed URL : Paste the embed src URL from Google Maps
                           (Go to Google Maps > Share > Embed a map > Copy src URL)
@@ -635,7 +635,7 @@ TIPS & BEST PRACTICES
    Avoid: "8-Day-Cultural-Triangle-&-Hill-Country-(2024)"
 
 6. FOR WhatsApp number — use digits only, no spaces or + sign
-   Good:  94771234567
+   Good:  94703247929
    Wrong: +94 77 123 4567
 
 7. REVIEW pending testimonials regularly

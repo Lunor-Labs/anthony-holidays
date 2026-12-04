@@ -3,17 +3,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getJourneys } from "@/lib/payload-data";
+import { buildPageMetadata, getSiteUrl } from "@/lib/seo";
 import { JourneysFilter } from "@/components/journeys";
 import { PageHero } from "@/components/ui/PageHero";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Tour Packages - Curated Private Sri Lanka Itineraries",
   description:
     "Explore our expert-curated Sri Lanka tour packages - from cultural heritage trails and wildlife safaris to coastal escapes and tailor-made adventures.",
-};
+  path: "/tours",
+});
 
 export default async function ToursPage() {
   const journeys = await getJourneys();
+  const siteUrl = getSiteUrl();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -25,7 +28,7 @@ export default async function ToursPage() {
       "@type": "ListItem",
       position: i + 1,
       name: j.title,
-      url: `${process.env.FRONTEND_URL || "http://localhost:3000"}/tours/${j.slug}`,
+      url: `${siteUrl}/tours/${j.slug}`,
     })),
   };
 

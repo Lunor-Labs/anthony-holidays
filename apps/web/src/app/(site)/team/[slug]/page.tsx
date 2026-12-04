@@ -13,6 +13,7 @@ import {
   Calendar,
 } from 'lucide-react'
 import { getTeamMembers, getTeamMemberBySlug, getSiteSettings } from '@/lib/payload-data'
+import { buildBreadcrumbJsonLd, buildPageMetadata, getSiteUrl, toAbsoluteUrl } from '@/lib/seo'
 import { getWhatsAppUrl } from '@/lib/utils'
 import { CallToActionSection } from '@/components/home/CallToActionSection'
 
@@ -27,25 +28,24 @@ export async function generateMetadata({
   const member = await getTeamMemberBySlug(slug)
 
   if (!member) {
-    return { title: 'Team Member Not Found - Anthony Holidays' }
+    return {
+      title: 'Team Member Not Found',
+      robots: { index: false, follow: false },
+    }
   }
 
-  const siteUrl = process.env.FRONTEND_URL || 'http://localhost:3000'
+  const description = member.bio
+    ? member.bio.slice(0, 160)
+    : `Learn more about ${member.name}, Licensed National Tourist Guide Lecturer at Anthony Holidays.`
 
-  return {
-    title: `${member.name} - ${member.role} | Anthony Holidays Sri Lanka`,
-    description: member.bio ? member.bio.slice(0, 160) : `Learn more about ${member.name}, Licensed National Tourist Guide Lecturer at Anthony Holidays.`,
-    openGraph: {
-      title: `${member.name} - ${member.role}`,
-      description: member.bio ? member.bio.slice(0, 160) : `Licensed Guide Lecturer at Anthony Holidays Sri Lanka`,
-      images: [{ url: member.photo, alt: member.name }],
-      type: 'profile',
-      url: `${siteUrl}/team/${slug}`,
-    },
-    alternates: {
-      canonical: `${siteUrl}/team/${slug}`,
-    },
-  }
+  return buildPageMetadata({
+    title: `${member.name} - ${member.role}`,
+    description,
+    path: `/team/${slug}`,
+    ogImage: member.photo,
+    ogImageAlt: member.name,
+    ogType: 'profile',
+  })
 }
 
 export async function generateStaticParams() {
@@ -82,26 +82,45 @@ export default async function SingleTeamMemberPage({
     ? member.bio.split('\n\n').map((p: string) => p.trim()).filter(Boolean)
     : []
 
+  const siteUrl = getSiteUrl()
+  const memberUrl = `${siteUrl}/team/${slug}`
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: member.name,
     jobTitle: member.role,
-    image: member.photo,
+    url: memberUrl,
+    ...(member.bio ? { description: member.bio.slice(0, 250) } : {}),
+    image: toAbsoluteUrl(member.photo, siteUrl),
     worksFor: {
       '@type': 'TravelAgency',
+      '@id': `${siteUrl}/#organization`,
       name: 'Anthony Holidays',
-      url: process.env.FRONTEND_URL || 'http://localhost:3000',
+      url: siteUrl,
     },
     knowsAbout: member.specialties,
     knowsLanguage: member.languages,
   }
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd(
+    [
+      { name: 'Home', path: '/' },
+      { name: 'About Us', path: '/about' },
+      { name: member.name, path: `/team/${slug}` },
+    ],
+    siteUrl,
+  )
 
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       {/* Hero Header */}
@@ -216,9 +235,9 @@ export default async function SingleTeamMemberPage({
 
               {/* Direct Booking Card */}
               <div className="bg-forest text-ivory p-7 border border-gold/30 shadow-lg space-y-4">
-                <h3 className="font-serif text-xl text-gold font-normal">
+                <h2 className="font-serif text-xl text-gold font-normal">
                   Request {member.name.split(' ')[0]} as Your Guide
-                </h3>
+                </h2>
                 <p className="text-xs text-ivory/80 leading-relaxed font-light">
                   Directly consult with our team to check {member.name.split(' ')[0]}&apos;s seasonal availability for your travel dates.
                 </p>

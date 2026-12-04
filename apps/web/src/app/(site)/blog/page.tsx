@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
 import { getJournalPosts } from '@/lib/payload-data'
+import { buildPageMetadata } from '@/lib/seo'
 import { JournalCard } from '@/components/journal'
 import { PageHero } from '@/components/ui/PageHero'
 import { CallToActionSection } from '@/components/home/CallToActionSection'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Blog - Sri Lanka Travel Insights, Guides & Stories',
   description:
     'Essays, field guides, and seasonal travel advice from Licensed National Tourist Guide Lecturers at Anthony Holidays.',
-}
+  path: '/blog',
+})
 
 import Link from 'next/link'
 import { BookOpen, ArrowRight } from 'lucide-react'

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy - Anthony Holidays",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Privacy Policy",
   description:
     "Privacy Policy and data protection terms for Anthony Holidays Sri Lanka.",
-};
+  path: "/privacy-policy",
+});
 
 export default function PrivacyPolicyPage() {
   return (

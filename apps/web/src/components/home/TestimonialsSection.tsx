@@ -247,9 +247,9 @@ export function TestimonialsSection({ testimonials = [] }: TestimonialsSectionPr
                 <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-cream flex items-center justify-center text-gold">
                   <Star size={24} className="fill-gold/20 text-gold" strokeWidth={1.5} />
                 </div>
-                <h4 className="font-serif text-xl text-charcoal mb-2 font-normal">
+                <h3 className="font-serif text-xl text-charcoal mb-2 font-normal">
                   Guest Memoirs in Moderation
-                </h4>
+                </h3>
                 <p className="text-stone text-xs leading-relaxed mb-6 font-light">
                   Recent reviews from our verified travellers are currently being reviewed and published. Travelled with Anthony? We warmly invite you to share your journey.
                 </p>

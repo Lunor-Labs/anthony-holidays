@@ -3,16 +3,19 @@ import Link from 'next/link'
 import { Mail, Phone, MapPin, Clock, MessageSquare } from 'lucide-react'
 import { getWhatsAppUrl } from '@/lib/utils'
 import { getSiteSettings } from '@/lib/payload-data'
+import { buildPageMetadata } from '@/lib/seo'
 import { PageHero } from '@/components/ui/PageHero'
 import { ContactForm } from '@/components/layout/ContactForm'
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteSettings = await getSiteSettings()
   const companyName = siteSettings?.companyName || 'Anthony Holidays'
-  return {
-    title: `Contact Us - ${companyName} Sri Lanka`,
+  return buildPageMetadata({
+    title: 'Contact Us',
     description: `Connect directly with ${companyName} via WhatsApp, telephone, or email to discuss private Sri Lankan journeys and custom tour logistics.`,
-  }
+    path: '/contact',
+    siteName: companyName,
+  })
 }
 
 export default async function ContactPage() {

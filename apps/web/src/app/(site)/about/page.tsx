@@ -2,16 +2,18 @@ import type { Metadata } from 'next'
 import { AboutHero, PhilosophySection, PillarsSection } from '@/components/about'
 import { FounderProfileCard, TeamMemberCard } from '@/components/team'
 import { getTeamMembers } from '@/lib/payload-data'
+import { buildPageMetadata } from '@/lib/seo'
 import { CallToActionSection } from '@/components/home/CallToActionSection'
 
 import Link from 'next/link'
 import { Award, ArrowRight } from 'lucide-react'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'About Us - Guiding Philosophy, Heritage & Faculty Team',
   description:
     'Led by Licensed National Tourist Guide Lecturers, Anthony Holidays curates authentic, private Sri Lankan journeys founded on deep local knowledge, personal trust, and sustainable travel.',
-}
+  path: '/about',
+})
 
 export default async function AboutPage() {
   const teamMembers = await getTeamMembers()

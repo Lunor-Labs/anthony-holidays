@@ -117,7 +117,7 @@ export function SpecialPackagesFilter({ packages }: SpecialPackagesFilterProps) 
       {filtered.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filtered.map((pkg) => (
-            <SpecialPackageCard key={pkg.id} packageItem={pkg} />
+            <SpecialPackageCard key={pkg.id} packageItem={pkg} headingLevel="h2" />
           ))}
         </div>
       ) : (

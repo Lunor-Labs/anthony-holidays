@@ -9,6 +9,7 @@ import { ReviewsWidget } from '@/components/layout/ReviewsWidget'
 import { SmoothScrollProvider } from '@/components/ui/SmoothScrollProvider'
 import { CustomCursor } from '@/components/ui/CustomCursor'
 import { getSiteSettings, getMediaUrl } from '@/lib/payload-data'
+import { DEFAULT_OG_IMAGE, getSiteUrl, isPreviewDeployment, toAbsoluteUrl } from '@/lib/seo'
 import '@/app/globals.css'
 
 const cinzel = Cinzel({
@@ -27,7 +28,8 @@ const montserrat = Montserrat({
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteSettings = await getSiteSettings()
-  const siteUrl = process.env.FRONTEND_URL || 'http://localhost:3000'
+  const siteUrl = getSiteUrl()
+  const isPreview = isPreviewDeployment()
 
   const title =
     siteSettings?.seo?.defaultTitle ||
@@ -38,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   const ogImageUrl = siteSettings?.seo?.defaultOgImage
     ? getMediaUrl(siteSettings.seo.defaultOgImage)
-    : '/images/gallery/dawn-over-the-citadel.jpg'
+    : DEFAULT_OG_IMAGE
 
   return {
     title: {
@@ -74,13 +76,17 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       images: [ogImageUrl],
     },
-    robots: {
-      index: process.env.ALLOW_INDEXING === 'true',
-      follow: process.env.ALLOW_INDEXING === 'true',
-    },
+    robots: isPreview
+      ? {
+          index: false,
+          follow: false,
+        }
+      : {
+          index: true,
+          follow: true,
+        },
     icons: {
       icon: [
-        { url: '/favicon.ico', sizes: '32x32' },
         { url: '/icon.svg', type: 'image/svg+xml' },
       ],
       apple: [
@@ -96,22 +102,40 @@ export default async function RootLayout({
   children: React.ReactNode
 }) {
   const siteSettings = await getSiteSettings()
-  const siteUrl = process.env.FRONTEND_URL || 'http://localhost:3000'
+  const siteUrl = getSiteUrl()
+  const logoUrl = siteSettings?.logo ? getMediaUrl(siteSettings.logo, '') : undefined
+
+  const rawAddress =
+    siteSettings?.contact?.address ||
+    '63 Mile Post, Thiranagama, Hikkaduwa, Sri Lanka'
+  const addressParts = rawAddress
+    .split(',')
+    .map((part: string) => part.trim())
+    .filter(Boolean)
+  const nonCountryParts =
+    addressParts.length > 1 &&
+    /^sri\s*lanka$/i.test(addressParts[addressParts.length - 1])
+      ? addressParts.slice(0, -1)
+      : addressParts
+  const addressLocality = nonCountryParts[nonCountryParts.length - 1]
 
   const organizationJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TravelAgency',
+    '@id': `${siteUrl}/#organization`,
     name: siteSettings?.companyName || 'Anthony Holidays',
     description:
       siteSettings?.tagline ||
       'Sri Lankan destination management company led by Licensed National Tourist Guide Lecturers. Expert-led private tours and tailor-made journeys.',
     url: siteUrl,
+    ...(logoUrl ? { logo: toAbsoluteUrl(logoUrl, siteUrl) } : {}),
     telephone: siteSettings?.contact?.phone || '+94 70 324 7929',
     email: siteSettings?.contact?.email || 'anthonyholidaysdmc@gmail.com',
     address: {
       '@type': 'PostalAddress',
+      streetAddress: rawAddress,
+      ...(addressLocality ? { addressLocality } : {}),
       addressCountry: 'LK',
-      addressLocality: siteSettings?.contact?.address || '63 Mile Post, Thiranagama, Hikkaduwa, Sri Lanka',
     },
     sameAs: [
       siteSettings?.socialLinks?.facebook,
@@ -137,8 +161,6 @@ export default async function RootLayout({
       'Eco Tourism',
     ],
   }
-
-  const logoUrl = siteSettings?.logo ? getMediaUrl(siteSettings.logo, '') : undefined
 
   return (
     <html

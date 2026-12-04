@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
 import { getReviews } from '@/lib/payload-data'
+import { buildPageMetadata } from '@/lib/seo'
 import { ReviewItemCard, ReviewSubmissionForm } from '@/components/reviews'
 import { PageHero } from '@/components/ui/PageHero'
 import { CallToActionSection } from '@/components/home/CallToActionSection'
 
-export const metadata: Metadata = {
-  title: 'Guest Reviews & Testimonials - Anthony Holidays Sri Lanka',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Guest Reviews & Testimonials',
   description:
     'Read verified reviews and firsthand testimonials from travellers who explored Sri Lanka with Anthony Holidays. Share your own travel experience.',
-}
+  path: '/reviews',
+})
 
 import { Star, MessageSquarePlus } from 'lucide-react'
 

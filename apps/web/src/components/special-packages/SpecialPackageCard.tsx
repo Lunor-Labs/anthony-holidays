@@ -21,11 +21,16 @@ export interface SpecialPackageCardProps {
     }
     activities?: { title: string }[]
   }
+  headingLevel?: 'h2' | 'h3'
 }
 
-export function SpecialPackageCard({ packageItem }: SpecialPackageCardProps) {
-  const { slug, title, categoryLabel, excerpt, duration, coverImage, alt, pricing, activities } =
+export function SpecialPackageCard({
+  packageItem,
+  headingLevel = 'h3',
+}: SpecialPackageCardProps) {
+  const { slug, title, categoryLabel, excerpt, duration, coverImage, alt, pricing } =
     packageItem
+  const HeadingTag = headingLevel
 
   return (
     <article
@@ -61,11 +66,11 @@ export function SpecialPackageCard({ packageItem }: SpecialPackageCardProps) {
       </Link>
 
       <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-serif text-2xl font-normal text-charcoal mb-3 leading-snug group-hover:text-forest transition-colors">
+        <HeadingTag className="font-serif text-2xl font-normal text-charcoal mb-3 leading-snug group-hover:text-forest transition-colors">
           <Link href={`/special-packages/${slug}`}>
             {title}
           </Link>
-        </h3>
+        </HeadingTag>
 
         <p className="text-[15px] text-stone leading-relaxed mb-6 line-clamp-3">
           {excerpt}

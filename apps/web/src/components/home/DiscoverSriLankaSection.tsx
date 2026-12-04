@@ -358,6 +358,7 @@ export function DiscoverSriLankaSection({
 
               <Link
                 href={`/tours/${activeJourney.slug}`}
+                tabIndex={-1}
                 className="absolute inset-0 z-10 cursor-pointer"
                 aria-label={`View ${activeJourney.title} itinerary`}
               />
@@ -386,13 +387,14 @@ export function DiscoverSriLankaSection({
                     </div>
                   )}
 
-                <h4 className="font-serif text-xl lg:text-2xl font-normal text-white uppercase tracking-wide leading-tight drop-shadow-md mb-4">
+                <p className="font-serif text-xl lg:text-2xl font-normal text-white uppercase tracking-wide leading-tight drop-shadow-md mb-4">
                   {activeJourney.title}
-                </h4>
+                </p>
 
                 <div className="flex items-center gap-4 pointer-events-auto">
                   <Link
                     href={`/tours/${activeJourney.slug}`}
+                    tabIndex={-1}
                     className="btn btn-sm btn-gold"
                     aria-label={`View itinerary for ${activeJourney.title}`}
                   >
