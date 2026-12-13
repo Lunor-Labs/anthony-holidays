@@ -114,6 +114,9 @@ export function Footer({ siteSettings, logoUrl }: FooterProps = {}) {
                   )}
                 </>
               )}
+              <p className="mt-3 text-[11px] tracking-[0.15em] uppercase text-ivory/50">
+                Registered Company · BR No. PV 00381871
+              </p>
             </div>
 
             <div className="w-8 h-px bg-gold mb-5" />
